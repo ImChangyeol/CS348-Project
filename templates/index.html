@@ -1,0 +1,219 @@
+<!-- https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CS348 Project</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body>
+    <h1 class = "text-center">Due Date Tracker</h1>
+
+    <!-- Bootstrap -->
+    <div class="container">
+        <div class="card">
+            <div class="card-body">
+            <!-- Bootstrap  -->
+
+                <!-- Send Request to /insert project.py Flask -->
+                <form action="/insert" method="POST">
+                    <!-- 1st row -->
+                    <div class="row mb-3">
+                        <!-- Course Insert DropDown 1st row 1st col -->
+                        <div class="col">
+                            <label>Course</label>
+                            <!-- https://getbootstrap.com/docs/5.3/forms/select/ -->
+                            <!-- Dropdown -->
+                            <select class = "form-select" name="course_id">
+                                <!-- https://jinja.palletsprojects.com/en/stable/templates/#for -->
+                                <!-- https://getbootstrap.com/docs/5.3/forms/select/ -->
+                                {% for c in courses %}
+                                    <option value = "{{c.course_id}}">{{c.course_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Task Type Insert DropDown 1st row 2nd col -->
+                        <div class="col">
+                            <label>Task Type</label>
+                            <select class = "form-select" name = "type_id">
+                                <!-- https://jinja.palletsprojects.com/en/stable/templates/#for -->
+                                <!-- https://getbootstrap.com/docs/5.3/forms/select/ -->
+                                {% for t in task_types %}
+                                    <option value = "{{t.type_id}}">{{t.type_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Task Insert Input 1st row 3rd col  -->
+                        <div class="col">
+                            <label>Task</label>
+                            <!-- https://getbootstrap.com/docs/5.3/forms/form-control/ -->                            
+                            <input type="text" class="form-control" name="task_name">
+                        </div>
+                        <!-- Due Date Insert Input 1st row 4th col -->
+                        <div class="col">
+                            <label>Due Date</label>
+                            <!-- https://getbootstrap.com/docs/5.3/forms/form-control/ -->
+                            <input type="text" class="form-control" name="due_date">
+                        </div>
+                        <!-- Save Button 1st row 5th col -->
+                        <div class="col">
+                            <!-- https://getbootstrap.com/docs/5.3/components/buttons/  -->
+                            <button  type = "submit" class="btn btn-primary">Save</button>
+                        </div>   
+                    </div>
+
+
+                </form>
+
+                <!-- https://getbootstrap.com/docs/5.3/content/tables/ -->
+                 <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Task Type</th>
+                            <th scope="col">Task</th>
+                            <th scope="col">Due Date</th>
+                            <th scope="col">Edit</th>
+                            <th scope="col">Delete</th>
+                        </tr>    
+                    </thead>
+                    
+                    <tbody>
+                        <!-- https://jinja.palletsprojects.com/en/stable/templates/#for -->
+                        {% for t in tasks %}
+                            <tr>
+                                <td>{{t.course_name}}</td>
+                                <td>{{t.type_name}}</td>
+                                <td>{{t.task_name}}</td>
+                                <td>{{t.due_date}}</td>
+                                <!-- https://getbootstrap.com/docs/5.3/components/modal/ -->
+                                <td><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target = "#modal{{t.task_id}}">Edit</button></td>
+                                <!-- https://flask.palletsprojects.com/en/stable/quickstart/#url-building -->
+                                <!-- https://jinja.palletsprojects.com/en/stable/templates/ -->
+                                <td><form action = "{{url_for('delete', task_id= t.task_id)}}" method="POST"> 
+                                    <button type = "submit" class="btn btn-danger">Delete</button></form></td>
+                            </tr>
+
+                            <!-- https://getbootstrap.com/docs/5.3/components/modal/#live-demo -->
+                            <div class="modal" id="modal{{t.task_id}}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h1 class="modal-title fs-5" id="exampleModalLabel">Edit</h1>
+                                        <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <!-- https://jinja.palletsprojects.com/en/stable/templates/#synopsis -->
+                                        <!-- editedit -->
+                                        <form action="/edit/{{t.task_id}}" method="post">
+                                            
+                                            <label>Course</label>
+                                            <select class = "form-select" name="course_id">
+                                                {% for c in courses %}
+                                                    <option value = "{{c.course_id}}">{{c.course_name}}</option>
+                                                {% endfor %}
+                                            </select>
+                                            
+                                            <label>Task Type</label>
+                                            <select class = "form-select" name="type_id">
+                                                {% for t in task_types %}
+                                                    <option value = "{{t.type_id}}">{{t.type_name}}</option>
+                                                {%endfor %}
+                                            </select>
+                                            
+                                            <label>Task</label>
+                                            <input type="text" class="form-control" name="task_name" value="{{t.task_name}}">
+                                            
+                                            <label>Due Date</label>
+                                            <input type="text" class="form-control" name="due_date" value="{{t.due_date}}">                      
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type = "button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary">Save changes</button>
+                                    </div>
+                                    </form>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+                <div class="row mb-3"> 
+                    <!-- https://jinja.palletsprojects.com/en/stable/templates/#if -->
+                    {% if total_tasks %}
+                        <h5> Total count : {{total_tasks}}</h5>
+                    {% endif %}
+                </div>
+
+                <div class="row mb-3"> 
+                    <!-- https://jinja.palletsprojects.com/en/stable/templates/#if -->
+                    {% if closest_task %}
+                        <h5> Closest Task </h5>
+                        <p> | {{closest_task.course_name}} |
+                            {{closest_task.type_name}} |
+                            {{closest_task.task_name}} |
+                            {{closest_task.due_date}} |</p>
+                    {% endif %}
+                </div>
+
+
+
+                <form action = "/filter" method = "GET">
+                    <div class = "row">
+                        
+                        <button type="submit" class = "btn btn-primary" >Filter</button>
+                        <div class = "col">
+                            <label>Course</label>
+                            <select class = "form-select" name = "course_id">
+                                <!-- https://getbootstrap.com/docs/5.3/forms/select/ -->
+                                <!-- No filtering option return "" -->
+                                <option value = "">Courses</option>
+                                {% for c in courses %}
+                                    <option value = "{{c.course_id}}">
+                                        {{c.course_name}}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class = "col">
+                            <label>Task Type</label>
+                            <select class = "form-select" name="type_id">
+                                <option value = ""> Task Types</option>
+
+                                {% for t in task_types %}
+                                    <option value="{{t.type_id}}">
+                                        {{t.type_name}}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class = "row">
+                            <div class="col">
+                            <label>Due Date From</label>
+                            <!-- https://getbootstrap.com/docs/5.3/forms/form-control/ -->
+                            <input type = "date" class="form-control" name="date_from">
+                        </div>
+                        <div class = "col">
+                            <label>Due Date To</label>
+                            <input type="date" class = "form-control" name="date_to">
+                        </div>
+                    </div>
+                </form>
+
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
